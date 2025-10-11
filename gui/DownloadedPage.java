@@ -1,8 +1,7 @@
 package gui;
 
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.awt.event.*;
 import java.io.File;
 import java.io.IOException;
 import javax.swing.*;
@@ -11,103 +10,79 @@ public class DownloadedPage extends JPanel {
 
     private DefaultListModel<String> model;
     private final String DOWNLOAD_DIR = "downloads";
-    private ZipPage zipPage; // Field untuk menyimpan instance ZipPage
+    private ZipPage zipPage;
 
-    // KONSTRUKTOR DENGAN PARAMETER TAMBAHAN ZipPage
     public DownloadedPage(CardLayout cardLayout, JPanel parent, ZipPage zipPage) {
-        setLayout(new BorderLayout());
-
-        this.zipPage = zipPage; // Simpan instance ZipPage
+        this.zipPage = zipPage;
+        setLayout(new BorderLayout(10, 10));
+        setBackground(new Color(240, 240, 240));
 
         JLabel title = new JLabel("📂 Daftar File yang Sudah Diunduh");
-        title.setFont(new Font("Arial", Font.BOLD, 16));
+        title.setFont(new Font("Arial", Font.BOLD, 18));
         add(title, BorderLayout.NORTH);
 
         model = new DefaultListModel<>();
         JList<String> list = new JList<>(model);
-        
-        // Tambahkan fitur klik ganda untuk membuka file
+        list.setBackground(Color.WHITE);
         list.addMouseListener(new MouseAdapter() {
             public void mouseClicked(MouseEvent evt) {
-                JList list = (JList)evt.getSource();
-                if (evt.getClickCount() == 2) { // Mendeteksi klik ganda
+                if (evt.getClickCount() == 2) {
                     int index = list.locationToIndex(evt.getPoint());
-                    if (index >= 0) {
-                        String fileName = model.getElementAt(index);
-                        // Hindari mencoba membuka pesan "Belum ada file..."
-                        if (!fileName.contains("(Belum ada file")) { 
-                            openFile(fileName);
-                        }
-                    }
+                    if (index >= 0) openFile(model.get(index));
                 }
             }
         });
-        
+
         JScrollPane scrollPane = new JScrollPane(list);
         add(scrollPane, BorderLayout.CENTER);
 
         JButton refresh = new JButton("🔄 Refresh");
         refresh.addActionListener(e -> loadFiles());
-        
-        // Panggil refreshContent() di ZipPage sebelum pindah halaman
-        JButton toZipPage = new JButton("➡ Pergi ke Halaman ZIP");
-        toZipPage.addActionListener(e -> {
-            this.zipPage.refreshContent(); // Memuat ulang daftar file di ZipPage
+        JButton toZip = new JButton("➡ Kompres File");
+        toZip.addActionListener(e -> {
+            zipPage.refreshContent();
             cardLayout.show(parent, "ZipPage");
         });
-        
-        JButton toDownload = new JButton("⬅ Kembali ke Download Page");
-        toDownload.addActionListener(e -> cardLayout.show(parent, "DownloadPage"));
+        JButton back = new JButton("⬅ Kembali");
+        back.addActionListener(e -> cardLayout.show(parent, "DownloadPage"));
 
         JPanel bottom = new JPanel();
         bottom.add(refresh);
-        bottom.add(toZipPage);
-        bottom.add(toDownload);
-
+        bottom.add(toZip);
+        bottom.add(back);
         add(bottom, BorderLayout.SOUTH);
 
-        // load pertama kali
         loadFiles();
     }
 
-    /**
-     * Metode untuk membuka file menggunakan aplikasi bawaan sistem (Desktop API).
-     */
     private void openFile(String fileName) {
+        File file = new File(DOWNLOAD_DIR, fileName);
+        if (!file.exists()) {
+            JOptionPane.showMessageDialog(this, "File tidak ditemukan!", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        if (!Desktop.isDesktopSupported()) {
+            JOptionPane.showMessageDialog(this, "Fitur membuka file tidak didukung.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
         try {
-            File file = new File(DOWNLOAD_DIR + File.separator + fileName);
-            // Cek apakah Desktop API didukung dan file ada
-            if (file.exists() && Desktop.isDesktopSupported()) {
-                Desktop.getDesktop().open(file);
-            } else {
-                JOptionPane.showMessageDialog(this, 
-                    "Tidak dapat membuka file. Fitur Desktop tidak didukung atau file tidak ada.", 
-                    "Error", JOptionPane.ERROR_MESSAGE);
-            }
+            Desktop.getDesktop().open(file);
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(this, 
-                "Gagal membuka file: " + e.getMessage(), 
-                "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Gagal membuka file: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
-    /**
-     * Metode untuk memuat ulang daftar file dari direktori 'downloads'.
-     */
-    private void loadFiles() {
+    public void loadFiles() {
         model.clear();
         File dir = new File(DOWNLOAD_DIR);
         if (!dir.exists()) dir.mkdirs();
 
         File[] files = dir.listFiles();
         if (files == null || files.length == 0) {
-            model.addElement("(Belum ada file yang diunduh)");
+            model.addElement("(Belum ada file)");
         } else {
-            for (File file : files) {
-                // Hanya tambahkan file, abaikan direktori (opsional)
-                if(file.isFile()) { 
-                    model.addElement(file.getName());
-                }
+            for (File f : files) {
+                if (f.isFile()) model.addElement(f.getName());
             }
         }
     }
