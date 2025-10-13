@@ -152,7 +152,6 @@ public class Zipper {
 
 ## 💾 Hasil Run (Contoh Tampilan)
 
-```
 📄 Download Page:
 ----------------------------------
 <img width="1046" height="742" alt="image" src="https://github.com/user-attachments/assets/7525545f-1654-449f-a98c-131dba93ca98" />
@@ -166,8 +165,6 @@ public class Zipper {
 ----------------------------------
 <img width="1046" height="742" alt="image" src="https://github.com/user-attachments/assets/12347148-f6ab-4d83-b7bf-e790d74cf58e" />
 
-```
-
 ---
 
 ### 🔹 Alur Program
@@ -176,3 +173,4 @@ public class Zipper {
 2. **DownloadPage.java** – Menangani proses input URL & unduhan.
 3. **DownloadedPage.java** – Menampilkan hasil unduhan.
 4. **ZipPage.java** – Melakukan kompresi ke ZIP.
+
